@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -15,11 +15,15 @@ import { LoginUserDto } from '../../../core/auth/auth.model';
   styleUrl: './login.scss',
   templateUrl: './login.html',
 })
-export class Login {
+export class Login implements OnInit {
   private formBuilder = inject(FormBuilder);
   private authService = inject(AuthCustomService);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
+  private route = inject(ActivatedRoute);
+
+  // Where to go after logging in. The auth guard puts this in the query string.
+  returnUrl: string = '';
 
   submitting = signal(false);
 
@@ -27,6 +31,10 @@ export class Login {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.maxLength(64)]],
   });
+
+  ngOnInit(): void {
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+  }
 
   onSubmit(): void {
     if (this.loginForm.invalid) {
@@ -41,7 +49,7 @@ export class Login {
       .login(userCredentials)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.router.navigate(['/items']),
+        next: () => this.router.navigateByUrl(this.returnUrl),
         error: () => this.openErrorSnackBar('Incorrect email or password'),
       });
   }

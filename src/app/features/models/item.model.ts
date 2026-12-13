@@ -26,6 +26,8 @@ export interface Item {
   dateFound: string;
   notes?: string | null;
   status: ItemStatus;
+  // The _id of the user who reported it (missing on items made before login existed)
+  owner?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

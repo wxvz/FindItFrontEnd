@@ -41,32 +41,34 @@
       }
     </mat-card-content>
 
-    <mat-card-actions class="actions">
-      @if (!confirmingDelete()) {
-        <a matButton="filled" [routerLink]="['/items', item._id, 'edit']">Edit</a>
-        <button matButton="outlined" type="button" (click)="confirmingDelete.set(true)">
-          Delete
-        </button>
-      } @else {
-        <p class="confirm" role="alert">Delete {{ item.itemName }}? This cannot be undone.</p>
-        <button
-          matButton="filled"
-          type="button"
-          class="danger"
-          [disabled]="deleting()"
-          (click)="deleteItem(item)"
-        >
-          {{ deleting() ? 'Deleting...' : 'Yes, delete' }}
-        </button>
-        <button
-          matButton
-          type="button"
-          [disabled]="deleting()"
-          (click)="confirmingDelete.set(false)"
-        >
-          Cancel
-        </button>
-      }
-    </mat-card-actions>
+    @if (isAuthenticated() && canChange(item)) {
+      <mat-card-actions class="actions">
+        @if (!confirmingDelete()) {
+          <a matButton="filled" [routerLink]="['/items', item._id, 'edit']">Edit</a>
+          <button matButton="outlined" type="button" (click)="confirmingDelete.set(true)">
+            Delete
+          </button>
+        } @else {
+          <p class="confirm" role="alert">Delete {{ item.itemName }}? This cannot be undone.</p>
+          <button
+            matButton="filled"
+            type="button"
+            class="danger"
+            [disabled]="deleting()"
+            (click)="deleteItem(item)"
+          >
+            {{ deleting() ? 'Deleting...' : 'Yes, delete' }}
+          </button>
+          <button
+            matButton
+            type="button"
+            [disabled]="deleting()"
+            (click)="confirmingDelete.set(false)"
+          >
+            Cancel
+          </button>
+        }
+      </mat-card-actions>
+    }
   </mat-card>
 }

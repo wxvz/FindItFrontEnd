@@ -10,6 +10,7 @@ import { switchMap } from 'rxjs';
 import { LoadState, withLoadState } from '../../../shared/load-state';
 import { Item } from '../../models/item.model';
 import { ItemService } from '../../services/item.service';
+import { AuthCustomService } from '../../../core/auth/auth-custom.service';
 
 @Component({
   imports: [RouterLink, DatePipe, TitleCasePipe, MatCardModule, MatButtonModule, MatProgressSpinnerModule],
@@ -21,6 +22,9 @@ export class ItemDetails {
   private itemService = inject(ItemService);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
+  private authService = inject(AuthCustomService);
+
+  isAuthenticated = this.authService.isAuthenticated;
 
   readonly id = input.required<string>();
 
@@ -34,6 +38,14 @@ export class ItemDetails {
   confirmingDelete = signal(false);
   deleting = signal(false);
   deleteError = signal<string | null>(null);
+
+  // Only show Edit and Delete to the person who reported the item, or an admin.
+  // Hiding buttons is only for UX - the API still checks this and sends 403.
+  canChange(item: Item): boolean {
+    const user = this.authService.currentUser();
+    if (!user) return false;
+    return user.role === 'admin' || item.owner === user._id;
+  }
 
   deleteItem(item: Item): void {
     this.deleting.set(true);
