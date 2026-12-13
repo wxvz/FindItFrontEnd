@@ -11,6 +11,17 @@
   font-weight: 700;
 }
 
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.user {
+  font-size: 0.9rem;
+  margin: 0 0.5rem;
+}
+
 .nav a.active:not([matButton='filled']) {
   text-decoration: underline;
 }

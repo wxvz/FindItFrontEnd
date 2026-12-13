@@ -10,6 +10,13 @@
       Items
     </a>
     <a matButton="filled" routerLink="/items/new" routerLinkActive="active">Report an item</a>
+    @if (auth.isAuthenticated()) {
+      <span class="user">{{ auth.currentUser()?.name }}</span>
+      <button matButton type="button" (click)="auth.logout()">Log out</button>
+    } @else {
+      <a matButton routerLink="/login" routerLinkActive="active">Log in</a>
+      <a matButton routerLink="/register" routerLinkActive="active">Register</a>
+    }
   </nav>
 </mat-toolbar>
 
