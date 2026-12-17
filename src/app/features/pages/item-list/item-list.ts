@@ -1,12 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, inject, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { withLoadState } from '../../../shared/load-state';
+import { switchMap } from 'rxjs';
+import { LoadState, withLoadState } from '../../../shared/load-state';
 import { ItemCard } from '../../components/item-card/item-card';
-import { ItemType } from '../../models/item.model';
+import { Item, ItemType } from '../../models/item.model';
 import { ItemService } from '../../services/item.service';
 
 type TypeFilter = 'all' | ItemType;
@@ -20,14 +21,16 @@ type TypeFilter = 'all' | ItemType;
 export class ItemList {
   private itemService = inject(ItemService);
 
-  state = toSignal(withLoadState(this.itemService.getItems()), { requireSync: true });
-
   filter = signal<TypeFilter>('all');
 
-  visibleItems = computed(() => {
-    const s = this.state();
-    if (s.status !== 'loaded') return [];
-    const f = this.filter();
-    return f === 'all' ? s.data : s.data.filter((item) => item.type === f);
-  });
+  readonly initial: LoadState<Item[]> = { status: 'loading' };
+
+  // Each time the filter changes, ask the API again. 'all' sends no type, so every item comes back.
+  // switchMap cancels the old request if the user clicks another button before it finishes.
+  state = toSignal(
+    toObservable(this.filter).pipe(
+      switchMap((f) => withLoadState(this.itemService.getItems(f === 'all' ? undefined : f))),
+    ),
+    { initialValue: this.initial },
+  );
 }

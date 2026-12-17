@@ -1,16 +1,18 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../../core/api.config';
-import { CreateItemDto, Item, UpdateItemDto } from '../models/item.model';
+import { CreateItemDto, Item, ItemType, UpdateItemDto } from '../models/item.model';
 
 @Service()
 export class ItemService {
   private http = inject(HttpClient);
   private apiUrl = `${API_URL}/items`;
 
-  getItems(): Observable<Item[]> {
-    return this.http.get<Item[]>(this.apiUrl);
+  // With a type this calls /items?type=lost (or found) and the API does the filtering
+  getItems(type?: ItemType): Observable<Item[]> {
+    const params = type ? new HttpParams().set('type', type) : undefined;
+    return this.http.get<Item[]>(this.apiUrl, { params });
   }
 
   getItemById(id: string): Observable<Item> {
