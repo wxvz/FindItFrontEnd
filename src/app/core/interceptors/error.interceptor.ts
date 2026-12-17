@@ -13,6 +13,9 @@ export function friendlyMessage(error: HttpErrorResponse): string {
       return 'You are not allowed to do that.';
     case 404:
       return 'That item could not be found.';
+    case 409:
+      // The API sends 409 when you register with an email that already has an account
+      return 'An account with that email already exists.';
     default:
       return 'Something went wrong on the server. Please try again later.';
   }
