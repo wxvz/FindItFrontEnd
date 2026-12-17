@@ -34,6 +34,12 @@
         <dd>{{ item.dateFound | date: 'fullDate' }}</dd>
         <dt>Notes</dt>
         <dd>{{ item.notes || 'None' }}</dd>
+        @if (item.returnedTo) {
+          <dt>Returned to</dt>
+          <dd>{{ item.returnedTo.name }}</dd>
+          <dt>Returned by</dt>
+          <dd>{{ item.returnedBy?.name }}</dd>
+        }
       </dl>
 
       @if (deleteError(); as message) {
