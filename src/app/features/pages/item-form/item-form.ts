@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -23,9 +23,11 @@ import {
   Item,
   ItemStatus,
   ItemType,
+  UpdateItemDto,
 } from '../../models/item.model';
 import { ItemService } from '../../services/item.service';
 import { notBlank } from '../../../shared/validators/not-blank.validator';
+import { AuthCustomService } from '../../../core/auth/auth-custom.service';
 
 function notInFuture(control: AbstractControl<Date | null>): ValidationErrors | null {
   const value = control.value;
@@ -63,15 +65,21 @@ export class ItemForm implements OnInit {
   private itemService = inject(ItemService);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
+  private authService = inject(AuthCustomService);
+
+  // Only an admin (the lost and found desk) can mark an item returned
+  isAdmin = computed(() => this.authService.currentUser()?.role === 'admin');
 
   readonly id = input<string>();
 
   readonly types = ITEM_TYPES;
   readonly categories = ITEM_CATEGORIES;
-  // Only show the matched status if the item is matched
+  // An admin sees every status. Anyone else sees open, plus the item's current status
+  // (the API refuses returned from a non-admin).
   get statuses() {
-    return ITEM_STATUSES.filter((s) => s !== 'matched' || this.itemForm.controls.status.value === 'matched');
-  }  
+    if (this.isAdmin()) return ITEM_STATUSES;
+    return ITEM_STATUSES.filter((s) => s === 'open' || s === this.itemForm.controls.status.value);
+  }
   readonly today = new Date();
 
   loading = signal(false);
@@ -91,6 +99,8 @@ export class ItemForm implements OnInit {
     dateFound: this.formBuilder.control<Date | null>(null, [Validators.required, notInFuture]),
     notes: ['', Validators.maxLength(300)],
     status: this.formBuilder.nonNullable.control<ItemStatus>('open', Validators.required),
+    // Only shown to an admin when the status is returned
+    returnedToEmail: ['', Validators.email],
   });
 
   get isEdit(): boolean {
@@ -150,7 +160,11 @@ export class ItemForm implements OnInit {
     this.itemForm.disable();
 
     const id = this.id();
-    const request = id ? this.itemService.updateItem(id, item) : this.itemService.addItem(item);
+    const changes: UpdateItemDto = { ...item };
+    if (this.isAdmin() && value.returnedToEmail.trim()) {
+      changes.returnedToEmail = value.returnedToEmail.trim();
+    }
+    const request = id ? this.itemService.updateItem(id, changes) : this.itemService.addItem(item);
 
     request.subscribe({
       next: (saved) => {

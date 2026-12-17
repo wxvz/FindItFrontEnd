@@ -25,6 +25,22 @@
     </mat-form-field>
   </div>
 
+  @if (isEdit && isAdmin() && itemForm.controls.status.value === 'returned') {
+    <mat-form-field appearance="outline">
+      <mat-label>Original owner's email</mat-label>
+      <input
+        matInput
+        type="email"
+        formControlName="returnedToEmail"
+        placeholder="e.g. una@example.com"
+      />
+      <mat-hint>The account this item belongs to. Leave blank to keep the current owner.</mat-hint>
+      @if (itemForm.controls.returnedToEmail.hasError('email')) {
+        <mat-error>Enter a valid email address</mat-error>
+      }
+    </mat-form-field>
+  }
+
   <mat-form-field appearance="outline">
     <mat-label>Item name</mat-label>
     <input matInput formControlName="itemName" placeholder="e.g. MacBook Pro" />

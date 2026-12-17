@@ -1,8 +1,8 @@
 export type ItemType = 'lost' | 'found';
-export type ItemStatus = 'open' | 'matched' | 'returned';
+export type ItemStatus = 'open' | 'returned';
 
 export const ITEM_TYPES: ItemType[] = ['lost', 'found'];
-export const ITEM_STATUSES: ItemStatus[] = ['open', 'matched', 'returned'];
+export const ITEM_STATUSES: ItemStatus[] = ['open', 'returned'];
 export const ITEM_CATEGORIES: string[] = [
   'Electronics',
   'Bags',
@@ -28,6 +28,9 @@ export interface Item {
   status: ItemStatus;
   // The _id of the user who reported it (missing on items made before login existed)
   owner?: string | null;
+  // Set by an admin. The API fills in the user's name with populate().
+  returnedTo?: { _id: string; name: string } | null; // the original owner
+  returnedBy?: { _id: string; name: string } | null; // the admin who handed it back
   createdAt?: string;
   updatedAt?: string;
 }
@@ -44,4 +47,5 @@ export interface CreateItemDto {
   status: ItemStatus;
 }
 
-export type UpdateItemDto = Partial<CreateItemDto>;
+// returnedToEmail is only sent by an admin when returning an item to its owner
+export type UpdateItemDto = Partial<CreateItemDto> & { returnedToEmail?: string };
